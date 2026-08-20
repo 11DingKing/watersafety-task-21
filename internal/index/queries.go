@@ -341,8 +341,9 @@ func (i *Index) ListItems(ctx context.Context, filter domain.ItemFilter) ([]*dom
 }
 
 func (i *Index) FindOverdueItems(ctx context.Context, now time.Time, maxLevel int) ([]*domain.RightsCase, error) {
+	levelLimit := domain.EscalationQueryLimit(maxLevel)
 	query := "SELECT " + itemCols + " FROM items WHERE status NOT IN ('completed','cancelled') AND deadline < ? AND escalation_level < ? ORDER BY deadline ASC"
-	rows, err := i.db.QueryContext(ctx, query, formatTime(now), maxLevel)
+	rows, err := i.db.QueryContext(ctx, query, formatTime(now), levelLimit)
 	if err != nil {
 		return nil, err
 	}
